@@ -271,7 +271,7 @@ above is what protects the deployed image. Keep real secrets outside the app dir
 Copy it from `templates/v2-starter/src/static/index.html`, which answers it inline
 in `<head>` before anything else loads. Do not retype it from memory: the copy
 also checks that `manaurum:init` came from the parent window and from
-`https://manaurum.com` or `https://app.manaurum.com`, and drops everything else
+`https://manaurum.com` or `https://old.manaurum.com`, and drops everything else
 before the SDK sees it (MAN-2506). A listener that answers whoever posts first
 lets any page that frames your app play the shell.
 

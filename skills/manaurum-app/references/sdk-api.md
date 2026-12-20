@@ -102,7 +102,7 @@ An SPA whose bundle is deferred can miss `manaurum:init` entirely — the listen
 <!-- index.html <head> — alive before the deferred module bundle loads -->
 <script>
   // Trust the shell, not the first sender (MAN-2506).
-  var SHELL_ORIGINS = ['https://manaurum.com', 'https://app.manaurum.com'];
+  var SHELL_ORIGINS = ['https://manaurum.com', 'https://old.manaurum.com'];
   // templates/preview.py frames the page from its own loopback origin.
   if (/^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname)) SHELL_ORIGINS.push(location.origin);
   window.addEventListener('message', function (e) {
@@ -121,7 +121,7 @@ An SPA whose bundle is deferred can miss `manaurum:init` entirely — the listen
 
 ```ts
 // main.tsx — after ReactDOM.createRoot(...).render(...)
-for (const origin of ['https://manaurum.com', 'https://app.manaurum.com']) {
+for (const origin of ['https://manaurum.com', 'https://old.manaurum.com']) {
   try {
     window.parent.postMessage({ type: 'manaurum:ready' }, origin);
   } catch {
@@ -136,7 +136,7 @@ for (const origin of ['https://manaurum.com', 'https://app.manaurum.com']) {
 
 A proactive `manaurum:ready` is safe: the shell registers its listener when the host component mounts, before it sends `init`. Post it once per shell origin rather than to `'*'`; the post whose origin is not the parent's is not delivered, and Chrome logs a console error for it ("target origin provided … does not match"). That error is expected.
 
-If you load `manaurum-v2.mjs` and call `ManaurumV2.init()`, the SDK answers for you, but only *after* `manaurum:init` arrives. **Since 2.4.0 the SDK checks who sent it** (Core sergeysuaib-ui/manaurum#2318): it takes `manaurum:init` only from `window.parent` on a shell origin (`https://manaurum.com`, `https://app.manaurum.com`, plus the https or loopback origin that served the SDK file), pins that window and origin for everything after it, and stops every other `manaurum:*` message (`stopImmediatePropagation()` in the capture phase) before any non-capture handler, or any capture-phase handler registered after the SDK's, sees it (a capture-phase handler registered earlier, like the inline guard, still does) — except `manaurum:session-response`, which it leaves to Core's injected session runtime. Versions before 2.4.0 adopted whichever window posted `manaurum:init`. Keep the inline listener above in every app that loads the SDK anyway: it answers the handshake and applies the appearance and language before any module has loaded, it is what `check_ui.py` checks, and it stops every message it refuses before the SDK's listener sees it, as long as it is registered **first**: inline at the top of `<head>`, ahead of any module.
+If you load `manaurum-v2.mjs` and call `ManaurumV2.init()`, the SDK answers for you, but only *after* `manaurum:init` arrives. **Since 2.4.0 the SDK checks who sent it** (Core sergeysuaib-ui/manaurum#2318): it takes `manaurum:init` only from `window.parent` on a shell origin (`https://manaurum.com`, `https://old.manaurum.com`, plus the https or loopback origin that served the SDK file), pins that window and origin for everything after it, and stops every other `manaurum:*` message (`stopImmediatePropagation()` in the capture phase) before any non-capture handler, or any capture-phase handler registered after the SDK's, sees it (a capture-phase handler registered earlier, like the inline guard, still does) — except `manaurum:session-response`, which it leaves to Core's injected session runtime. Versions before 2.4.0 adopted whichever window posted `manaurum:init`. Keep the inline listener above in every app that loads the SDK anyway: it answers the handshake and applies the appearance and language before any module has loaded, it is what `check_ui.py` checks, and it stops every message it refuses before the SDK's listener sees it, as long as it is registered **first**: inline at the top of `<head>`, ahead of any module.
 
 > **The trap.** Your standalone URL `https://<slug>.apps.manaurum.com/` works perfectly without the handshake — no shell, no timeout, no overlay. The failure appears *only* inside the desktop window and the mobile home screen, which is where your users are. Libi shipped this way and needed a follow-up release (MAN-1321). Test from the desktop, not just from the tab.
 
@@ -170,7 +170,7 @@ The same goes for anything else from the payload: read `window.__manaurum` first
 A v2 app served from `<slug>.apps.manaurum.com` is a **different origin** from the shell at `manaurum.com`. Consequences:
 
 - postMessage is the only channel. No shared DOM, no shared `localStorage`, no `document.domain` tricks.
-- You cannot read the shell's origin from inside the frame, so check it: act on a `manaurum:*` message only when `event.source === window.parent` and `event.origin` is `https://manaurum.com` or `https://app.manaurum.com`. Use both origins, never `www.`, and never a `*.manaurum.com` pattern, because every v2 app is a `*.manaurum.com` page and may frame yours. Not just one of them either: an app that pinned the apex stopped hearing the shell when it moved to `app.` and never became ready. Never adopt the origin of whoever posts `manaurum:init`: an unauthenticated sender then becomes your shell. SDK versions before 2.4.0 did exactly that; 2.4.0 and later check the sender themselves, and the inline guard above still runs first.
+- You cannot read the shell's origin from inside the frame, so check it: act on a `manaurum:*` message only when `event.source === window.parent` and `event.origin` is `https://manaurum.com` or `https://old.manaurum.com`. Use both origins, never `www.`, and never a `*.manaurum.com` pattern, because every v2 app is a `*.manaurum.com` page and may frame yours. Not just one of them either: an app that pinned the apex stopped hearing the shell when it moved to `app.` and never became ready, and the shell moved again, to `old.manaurum.com`, on 2026-12-20. Never adopt the origin of whoever posts `manaurum:init`: an unauthenticated sender then becomes your shell. SDK versions before 2.4.0 did exactly that; 2.4.0 and later check the sender themselves, and the inline guard above still runs first.
 - The shell posts `manaurum:init` with your origin as `targetOrigin`, so no other embedder can receive it.
 - The iframe sandbox is `allow-scripts allow-forms allow-same-origin` (`iframeHostPolicy.ts`). `allow-modals` is never emitted — `alert()` / `confirm()` / `prompt()` are dead in the shell (and work fine on your standalone URL, so "it worked in my browser" proves nothing). Nor are `allow-downloads` or `allow-popups`, and `allow` never delegates `clipboard-write`: downloads, `target="_blank"`, `window.open()` and `navigator.clipboard.writeText()` all fail in the window. What to do instead: `design.md` → "Window rules".
 - Browser features are delegated through the iframe `allow` attribute only when your manifest declares them in `permissions[]` (`:197-206`, and the `allow` attribute at `:887`). See `references/v2-platform.md`.
