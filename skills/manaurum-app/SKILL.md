@@ -5,7 +5,7 @@ description: Build apps for ManAurum OS — a multi-tenant browser-based virtual
 
 # Build ManAurum Apps
 
-> **This page is SDK 3.22.3.** The plugin cache keeps one directory per version,
+> **This page is SDK 3.22.4.** The plugin cache keeps one directory per version,
 > and an update that lands mid-session never reaches a loaded skill (2.8.0 landed
 > 51 minutes after a session loaded 2.7.2, which read old paths for a day). When
 > you resolve `<plugin>` (see "Before you write anything"), look at its
@@ -317,7 +317,7 @@ Paste this inline, at the top of `<head>` of your entry point:
   // Trust the shell, not the first sender (MAN-2506). Any page can frame
   // yours (every v2 app may be framed from https://*.manaurum.com, another
   // app included) and post manaurum:init at it.
-  var SHELL_ORIGINS = ['https://manaurum.com', 'https://app.manaurum.com'];
+  var SHELL_ORIGINS = ['https://manaurum.com', 'https://old.manaurum.com'];
   // templates/preview.py frames the page from its own loopback origin; no
   // deployed app is ever served from loopback.
   if (/^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname)) SHELL_ORIGINS.push(location.origin);
@@ -353,7 +353,7 @@ Paste this inline, at the top of `<head>` of your entry point:
 The starter's `index.html` is this script plus a few extras — copy its whole block
 rather than retyping this one. Four things are non-negotiable:
 
-1. **The sender check.** Exactly `https://manaurum.com` and `https://app.manaurum.com`,
+1. **The sender check.** Exactly `https://manaurum.com` and `https://old.manaurum.com`,
    plus the page's own origin on loopback only (so `templates/preview.py` can frame it).
    Not `www.`, never a `*.manaurum.com` pattern (that admits every app), not just one of
    the two. `manaurum-v2.mjs` checks the sender itself since 2.4.0, but only once it has
@@ -365,7 +365,7 @@ rather than retyping this one. Four things are non-negotiable:
    ```js
    // after render: one post per shell origin rather than '*'. The browser drops
    // the one whose origin is not the parent's and logs a console error: expected.
-   for (const origin of ['https://manaurum.com', 'https://app.manaurum.com']) {
+   for (const origin of ['https://manaurum.com', 'https://old.manaurum.com']) {
      try { window.parent.postMessage({ type: 'manaurum:ready' }, origin); } catch { /* not embedded */ }
    }
    ```

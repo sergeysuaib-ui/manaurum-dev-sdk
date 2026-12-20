@@ -1,3 +1,24 @@
+# 3.22.4 - Apps trust the old shell at old.manaurum.com
+
+Summary: The old shell moved to `https://old.manaurum.com` on 2026-12-20; the starter, the patterns page and the skills trust it, and no longer trust `https://app.manaurum.com`, which is now Manaurum Next.
+
+### Why
+
+* **The shell moved.** On 2026-12-20 `app.manaurum.com` became Manaurum Next, a different
+  system, and the old shell moved to `https://old.manaurum.com`; the apex `manaurum.com`
+  stays. An app made from the starter took `manaurum:init` only from the apex and `app.`, so
+  in the old shell it never answered and never became ready. Core's own SDK already trusts
+  `https://manaurum.com` and `https://old.manaurum.com`.
+
+### What changed
+
+* `SHELL_ORIGINS` is `['https://manaurum.com', 'https://old.manaurum.com']` in
+  `templates/v2-starter/src/static/index.html` and `templates/patterns/index.html`, and in
+  the copies `skills/manaurum-app/SKILL.md` and `references/sdk-api.md` teach, with the
+  proactive `manaurum:ready` loop; `templates/v2-starter/tests/test_static.py` checks it.
+* `skills/manaurum-setup/SKILL.md`, `skills/manaurum-deploy/SKILL.md` (where to mint a token)
+  and the README link name `https://old.manaurum.com`.
+
 # 3.22.3 - README installs CLI 0.5.3
 
 Summary: The README installs CLI 0.5.3: named profiles for several tenants, the git credential helper on the right tenant's token, and credentials never uploaded.

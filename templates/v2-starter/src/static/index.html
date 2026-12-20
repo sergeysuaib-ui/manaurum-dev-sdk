@@ -126,11 +126,12 @@
       if (payload.accent) root.dataset.accent = payload.accent;
     }
 
-    // The apex and app.manaurum.com (the shell is moving to app., MAN-385).
+    // The apex and old.manaurum.com, where the shell moved on 2026-12-20
+    // (app.manaurum.com is now Manaurum Next, a different system).
     // Not www., and never a *.manaurum.com pattern: that would admit every
     // app. Do not pin just one either — an app that did stopped hearing the
     // shell when it moved, and never became ready.
-    var SHELL_ORIGINS = ['https://manaurum.com', 'https://app.manaurum.com'];
+    var SHELL_ORIGINS = ['https://manaurum.com', 'https://old.manaurum.com'];
     // templates/preview.py frames this page from its own loopback origin.
     // No production app is ever served from loopback, so this admits
     // nothing in the shell.

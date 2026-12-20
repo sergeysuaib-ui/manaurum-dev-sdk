@@ -91,7 +91,7 @@ def test_handshake_trusts_the_shell_not_the_first_sender():
     It lets exactly `manaurum:session-*` through, for Core's injected session
     runtime, and nothing broader.
     """
-    assert "'https://manaurum.com'" in _INDEX and "'https://app.manaurum.com'" in _INDEX
+    assert "'https://manaurum.com'" in _INDEX and "'https://old.manaurum.com'" in _INDEX
     assert "*.manaurum.com'" not in _INDEX, "a wildcard origin admits every app"
     guard = re.search(r"event\.source\s*===\s*window\.parent", _INDEX)
     assert guard, "no check that the message came from the parent window"

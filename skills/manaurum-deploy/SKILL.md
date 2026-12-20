@@ -555,7 +555,7 @@ if [ -f ../.env.manaurum ]; then
 fi
 
 if [ -z "${MANAURUM_V2_TOKEN:-}" ]; then
-  echo "Error: MANAURUM_V2_TOKEN not set. Mint one at https://app.manaurum.com (Dev Hub → Credentials)."
+  echo "Error: MANAURUM_V2_TOKEN not set. Mint one at https://old.manaurum.com (Dev Hub → Credentials)."
   echo "Save as MANAURUM_V2_TOKEN=mna_<...> in ../.env.manaurum (beside the app directory)"
   exit 1
 fi
